@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>私人日记与心情追踪</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📔 私人日记与心情追踪</h1>
+            <div class="header-controls">
+                <div class="password-input">
+                    <input type="password" id="password" placeholder="输入加密密码">
+                    <button onclick="setPassword()">设置密码</button>
+                </div>
+                <button onclick="exportDiaries()" class="btn-export">导出ZIP</button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="editor">写日记</button>
+            <button class="tab-btn" data-tab="calendar">日历</button>
+            <button class="tab-btn" data-tab="stats">统计</button>
+            <button class="tab-btn" data-tab="search">搜索</button>
+            <button class="tab-btn" data-tab="recall">回顾</button>
+        </div>
+
+        <div class="tab-content">
+            <div id="editor" class="tab-pane active">
+                <div class="editor-form">
+                    <div class="form-row">
+                        <input type="date" id="diary-date" class="form-input">
+                        <input type="text" id="diary-title" class="form-input" placeholder="日记标题">
+                    </div>
+                    <div class="form-row">
+                        <div class="mood-selector">
+                            <label>心情：</label>
+                            <div class="mood-stars">
+                                <span class="star" data-value="1">⭐</span>
+                                <span class="star" data-value="2">⭐</span>
+                                <span class="star" data-value="3">⭐</span>
+                                <span class="star" data-value="4">⭐</span>
+                                <span class="star" data-value="5">⭐</span>
+                            </div>
+                            <input type="hidden" id="diary-mood" value="3">
+                        </div>
+                        <select id="diary-weather" class="form-select">
+                            <option value="☀️">☀️ 晴天</option>
+                            <option value="⛅">⛅ 多云</option>
+                            <option value="🌧️">🌧️ 雨天</option>
+                            <option value="❄️">❄️ 雪天</option>
+                            <option value="🌪️">🌪️ 大风</option>
+                            <option value="🌫️">🌫️ 雾天</option>
+                        </select>
+                        <input type="text" id="diary-tags" class="form-input" placeholder="标签，用逗号分隔">
+                    </div>
+                    <textarea id="diary-content" class="form-textarea" placeholder="写下今天的日记... (支持Markdown)"></textarea>
+                    <div class="form-actions">
+                        <button onclick="saveDiary()" class="btn-primary">保存日记</button>
+                        <button onclick="deleteDiary()" class="btn-danger" id="btn-delete" style="display:none;">删除日记</button>
+                    </div>
+                </div>
+                <div class="diary-list">
+                    <h3>最近日记</h3>
+                    <div id="diary-list-container"></div>
+                </div>
+            </div>
+
+            <div id="calendar" class="tab-pane">
+                <div class="calendar-header">
+                    <button onclick="prevMonth()">&lt;</button>
+                    <span id="calendar-title"></span>
+                    <button onclick="nextMonth()">&gt;</button>
+                </div>
+                <div class="calendar-grid" id="calendar-grid"></div>
+                <div class="calendar-legend">
+                    <span><span class="legend-color mood-1"></span> 心情差</span>
+                    <span><span class="legend-color mood-3"></span> 一般</span>
+                    <span><span class="legend-color mood-5"></span> 心情好</span>
+                    <span><span class="legend-color has-diary"></span> 有日记</span>
+                </div>
+            </div>
+
+            <div id="stats" class="tab-pane">
+                <div class="stats-header">
+                    <select id="stats-year" onchange="loadStats()"></select>
+                    <select id="stats-month" onchange="loadStats()"></select>
+                </div>
+                <div class="stats-grid">
+                    <div class="chart-card">
+                        <h3>月度心情曲线</h3>
+                        <canvas id="mood-chart" width="600" height="300"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>心情分布</h3>
+                        <div class="pie-chart" id="mood-pie">
+                            <div class="pie-slice slice-1"></div>
+                            <div class="pie-slice slice-2"></div>
+                            <div class="pie-slice slice-3"></div>
+                            <div class="pie-slice slice-4"></div>
+                            <div class="pie-slice slice-5"></div>
+                            <div class="pie-center"></div>
+                        </div>
+                        <div class="pie-legend" id="pie-legend"></div>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>标签词云</h3>
+                    <div class="tag-cloud" id="tag-cloud"></div>
+                </div>
+            </div>
+
+            <div id="search" class="tab-pane">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="搜索日记内容..." oninput="searchDiaries()">
+                </div>
+                <div id="search-results" class="search-results"></div>
+            </div>
+
+            <div id="recall" class="tab-pane">
+                <h2>📅 时光回溯</h2>
+                <div id="recall-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
